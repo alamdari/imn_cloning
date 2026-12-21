@@ -1,0 +1,28 @@
+# Direct dependencies used by the public generation and evaluation tool.
+# Versions below are the pins validated for this release.
+# osmium is the PyPI package pyosmium. The osmium CLI is a separate system install.
+
+numpy==2.3.2
+pandas==2.3.1
+scipy==1.15.2
+python-dateutil==2.9.0.post0
+osmnx==2.2.0
+geopandas==1.1.1
+pyarrow==20.0.0
+networkx==3.5
+pyproj==3.7.2
+shapely==2.1.1
+rtree==1.4.1
+rasterio==1.4.3
+geopy==2.4.1
+geographiclib==2.1
+osmium==4.3.1
+folium==0.20.0
+matplotlib==3.10.5
+seaborn==0.13.2
+pytz==2025.2
+requests==2.32.4
+PyYAML==6.0.2
+scikit-learn==1.8.0
+tqdm==4.67.1
+geohash2==1.1

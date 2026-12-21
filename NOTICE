@@ -1,0 +1,29 @@
+IMN-Cloning public release
+
+Project code
+------------
+Copyright (c) 2026 Omid Isfahani Alamdari and Mirco Nanni
+
+The IMN-Cloning project code is licensed under the MIT License in LICENSE.
+That grant applies to the original project code only.
+
+Third-party components
+----------------------
+The following bundled components keep their original copyright notices.
+Their licenses have not yet been confirmed, and the project MIT License
+does not relicense them.
+
+libs/: Individual Mobility Network utilities attributed to Riccardo Guidotti.
+Copyright notices in those modules, including `__author__ = 'Riccardo Guidotti'`,
+are preserved. No license file was present with these modules.
+
+competitors/UrbanEPR/: Urban-EPR model code used by the competitor runner.
+The upstream README and source files are preserved. No license file was
+present with the copied files.
+
+competitors/SmolakK-sCDR/: Smolak 3W generator attributed to Kamil Smolak,
+Witold Rohm, and Katarzyna Sila-Nowicka. The upstream `metadata.txt` author
+notice is preserved. No license file was present with the copied files.
+
+Datasets, OSM extracts, and the GPW raster are not part of this repository.
+See docs/LICENSING.md.

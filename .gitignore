@@ -1,0 +1,13 @@
+data/*
+!data/.gitkeep
+cache/*
+!cache/.gitkeep
+results/*
+!results/.gitkeep
+logs/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store
+*.log

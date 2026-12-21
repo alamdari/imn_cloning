@@ -1,0 +1,171 @@
+# Example configuration using the paper settings.
+# These values are examples. Override any field, or pass a different YAML.
+# Paper cohort seeds: 41, 42, 43, 44, 47, 48, 51, 52, 53, 57.
+
+version: 1
+
+output_root: results/online_generation
+run_id: null
+
+defaults:
+  require_poi: true
+  offline_models_root: data/offline_models
+  num_users: 1000
+  seed: 42
+  spatial_randomness: 0.0
+  population_mix: 0.5
+  generate_visual_artifacts: false
+  urban_context_rerank: false
+  urban_context_top_k: 40
+  urban_context_geometry_weight: 0.8
+  urban_context_context_weight: 0.2
+  urban_context_log_dir: urban_context_logs
+  mapping_strategy: samp_all_k90
+  osm_backend: pbf
+  pbf_processing_mode: osmium_extract
+  pbf_feature_mode: full
+  pbf_cache_dir: data/pbf_cache
+  # Leave unset to use OSMIUM_BIN or the osmium executable on PATH.
+  osmium_bin: null
+  pbf_allow_download: true
+
+cities:
+  milan:
+    display_name: Milan, Italy
+    short_code: MI
+    timezone: Europe/Rome
+    bbox: [45.360634505246495, 9.037056094214105, 45.56933812654498, 9.293801238853076]
+  zurich:
+    display_name: Zurich, Switzerland
+    short_code: ZH
+    timezone: Europe/Zurich
+    bbox: [47.1757, 8.3386, 47.7467, 9.0198]
+  shenzhen:
+    display_name: Shenzhen, China
+    short_code: SZ
+    timezone: Asia/Shanghai
+    bbox: [22.438890, 113.855516, 22.730903, 114.257177]
+
+evaluation_calendars:
+  milan: {start: "2007-04-01", end: "2007-04-07"}
+  zurich: {start: "2019-11-01", end: "2019-11-28"}
+  shenzhen: {start: "2024-05-01", end: "2024-05-27"}
+
+timestamp_epoch_conventions:
+  milan: utc_instant
+  zurich: utc_instant
+  shenzhen: utc_instant
+
+cohort:
+  dataset_keys: [milan, zurich, shenzhen]
+
+datasets:
+  milan:
+    enabled: true
+    short_code: MI
+    start_date: "2007-04-01"
+    raw_gps: data/Milano2007_ORIGINAL_combined.csv
+    imn: data/imn_generation/milan/imn.json.gz
+    poi: data/imn_generation/milan/imn_poi.json.gz
+    data_dir: data/spatial
+    original_trajectories_dir: data/imn_generation/milan/trajectories
+  zurich:
+    enabled: true
+    short_code: ZH
+    start_date: "2019-11-01"
+    legs_csv: data/data_MOBIS/tracking/legs.csv
+    participants_csv: data/data_MOBIS/tracking/participants.csv
+    imn: data/imn_generation/zurich/imn.json.gz
+    poi: data/imn_generation/zurich/imn_poi.json.gz
+    data_dir: data/spatial
+    original_trajectories_dir: data/imn_generation/zurich/trajectories
+  shenzhen:
+    enabled: true
+    short_code: SZ
+    start_date: "2024-05-01"
+    raw_csv: data/Attachment1-szdata_202405.csv
+    imn: data/imn_generation/shenzhen/imn.json.gz
+    poi: data/imn_generation/shenzhen/imn_poi.json.gz
+    data_dir: data/spatial
+    original_trajectories_dir: data/imn_generation/shenzhen/trajectories
+
+experiment_1_local:
+  enabled: true
+  overrides: {}
+
+experiment_2_remote:
+  enabled: true
+  overrides: {}
+
+experiment_3_multi_source:
+  enabled: true
+  spatial_randomness: 0.0
+  mixes:
+    - id: relcal_milan_shenzhen_to_zurich
+      target_city: zurich
+      sources:
+        - {dataset_key: milan, max_users: 500}
+        - {dataset_key: shenzhen, max_users: 500}
+    - id: relcal_milan_zurich_to_shenzhen
+      target_city: shenzhen
+      sources:
+        - {dataset_key: milan, max_users: 500}
+        - {dataset_key: zurich, max_users: 500}
+    - id: relcal_zurich_shenzhen_to_milan
+      target_city: milan
+      sources:
+        - {dataset_key: zurich, max_users: 500}
+        - {dataset_key: shenzhen, max_users: 500}
+
+inputs:
+  # IMN-generation run that holds <city>/imn.json.gz and <city>/trajectories/.
+  imn_run_dir: data/imn_generation
+
+evaluation:
+  protocol: paper
+  epr_step_minutes: 60
+  grid_cell_km: 1.0
+  window_days: 7
+  window_stride_days: 7
+  # Paper IMN jobs.
+  full_period_cells:
+    - exp1/milan
+    - exp1/zurich
+    - exp1/shenzhen
+    - exp2/zurich__shenzhen
+    - exp2/shenzhen__zurich
+  windowed_cells:
+    - exp2/milan__zurich
+    - exp2/milan__shenzhen
+    - exp2/zurich__milan
+    - exp2/shenzhen__milan
+    - exp2/zurich__shenzhen
+    - exp2/shenzhen__zurich
+    - exp3/relcal_milan_shenzhen_to_zurich
+    - exp3/relcal_milan_zurich_to_shenzhen
+    - exp3/relcal_zurich_shenzhen_to_milan
+  # Reported paper scores: raw on the five full-period cells;
+  # equal-week on Milan transfers, both Zurich-Shenzhen directions, and Exp3.
+  raw_measure_cells:
+    - milan__milan
+    - zurich__zurich
+    - shenzhen__shenzhen
+    - zurich__shenzhen
+    - shenzhen__zurich
+  equal_week_measure_cells:
+    - milan__zurich
+    - milan__shenzhen
+    - zurich__milan
+    - shenzhen__milan
+    - zurich__shenzhen
+    - shenzhen__zurich
+  equal_week_exp3: true
+  fixed_reference:
+    enabled: false
+    real_user_ids_file: null
+    competitor_donor_run: null
+
+road_load:
+  enabled: true
+  max_users: 1000
+  methods: [imn, real, urban_epr, smolak]
