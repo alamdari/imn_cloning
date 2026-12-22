@@ -4,6 +4,8 @@ IMN-Cloning generates synthetic mobility trajectories by transferring Individual
 
 This repository is a generation and evaluation tool. It writes trajectories, IMNs, measure tables, road-load edge counts, runtime statistics, and provenance records. It does not include publication plotting scripts or the study datasets.
 
+Paper auxiliary material: [paper_auxiliary/measure_distributions](paper_auxiliary/measure_distributions/README.md).
+
 ## Install
 
 Python 3.11 or newer is recommended. The validation environment for this release is recorded in `requirements.txt`.
